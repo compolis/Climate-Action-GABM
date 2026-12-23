@@ -21,7 +21,7 @@ import pytest
 import cag.io.checkpoint as checkpoint
 import cag.io.results as results
 
-from cag.abm.attributes.opinion import ClimatePolicyID
+from cag.abm.attributes.opinion_policy import ClimatePolicyID
 from cag.io.checkpoint import _checkpoint_random_state, _resolve_checkpoint_dir
 from cag.abm.sim import (
     CHECKPOINT_SCHEMA_VERSION,

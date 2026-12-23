@@ -14,15 +14,15 @@ import unittest
 
 from cag.abm.agent import SurveyedCitizen, NEUTRAL_PERSONA_TEXT
 from cag.abm.environment import SurveyedNation, VALID_PERSONA_MODES
-from cag.abm.attributes.region import UKRegionMap
-from cag.abm.attributes.education import SurveyEducationMap
-from cag.abm.attributes.ethnicity import SurveyEthnicityMap
-from cag.abm.attributes.income import SurveyIncomeMap
+from cag.abm.attributes.region import REGION_DESCRIPTIONS
+from cag.abm.attributes.education import EDUCATION_DESCRIPTIONS
+from cag.abm.attributes.ethnicity import ETHNICITY_DESCRIPTIONS
+from cag.abm.attributes.income import INCOME_DESCRIPTIONS
 from cag.abm.attributes.politics import SurveyPoliticsMap
-from cag.abm.attributes.family import SurveyFamilyMap
+from cag.abm.attributes.family import FAMILY_DESCRIPTIONS
 from cag.abm.democracy.elections.ukge2019 import UKGE2019VoteID, UKGE2019VoteMap
 from cag.abm.democracy.elections.brexit import BrexitVoteID, BrexitVoteMap
-from gabm.abm.attributes.gender import GenderID, GenderMap
+from gabm.abm.attributes.gender import GENDER_DESCRIPTIONS, GenderID
 from cag.abm.attributes.ethnicity import EthnicityID
 from cag.abm.attributes.income import IncomeID
 from cag.abm.attributes.politics import PoliticsID
@@ -58,13 +58,13 @@ def _make_env():
     return SurveyedNation(
         year=2026,
         place="UK",
-        gender_map=GenderMap(),
-        region_map=UKRegionMap(),
-        education_map=SurveyEducationMap(),
-        ethnicity_map=SurveyEthnicityMap(),
-        income_map=SurveyIncomeMap(),
+        gender_descriptions=GENDER_DESCRIPTIONS,
+        region_descriptions=REGION_DESCRIPTIONS,
+        education_descriptions=EDUCATION_DESCRIPTIONS,
+        ethnicity_descriptions=ETHNICITY_DESCRIPTIONS,
+        income_descriptions=INCOME_DESCRIPTIONS,
         politics_map=SurveyPoliticsMap(),
-        family_map=SurveyFamilyMap(),
+        family_descriptions=FAMILY_DESCRIPTIONS,
         ukge2019_vote_map=UKGE2019VoteMap(0),
         brexit_vote_map=BrexitVoteMap(1),
         selftransc_map=SelfTranscMap,

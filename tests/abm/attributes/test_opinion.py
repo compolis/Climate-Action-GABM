@@ -4,15 +4,13 @@ Tests for the climate policy opinion system (Issue 1).
 import unittest
 
 
-from cag.abm.attributes.opinion import (
-    ClimatePolicyID,
-    ALL_CLIMATE_POLICIES,
-    SURVEY_QUESTIONS,
-    RESPONSE_SCALE,
+from cag.abm.attributes.opinion_metrics import clamp_opinion_shift, ordinal_score
+from cag.abm.attributes.opinion_policy import ALL_CLIMATE_POLICIES, ClimatePolicyID
+from cag.abm.attributes.opinion_survey import (
     RESPONSE_LABELS,
+    RESPONSE_SCALE,
     SURVEY_COLUMN_MAP,
-    clamp_opinion_shift,
-    ordinal_score,
+    SURVEY_QUESTIONS,
 )
 
 

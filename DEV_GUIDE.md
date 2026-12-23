@@ -9,6 +9,7 @@
 - [Testing](#testing)
 - [Operator Run Ladder](#operator-run-ladder)
 - [Cross-Repository Refactoring](#cross-repository-refactoring)
+- [Refactor Restart Checklist](#refactor-restart-checklist)
 - [Python Package Entry Point](#python-package-entry-point)
 - [Makefile Targets](#makefile-targets)
 - [Developing Documentation](#developing-documentation)
@@ -159,6 +160,31 @@ execution paths.
 
 ## Cross-Repository Refactoring
 
+### Opinion attribute modules
+
+Opinion concerns are split by responsibility:
+- `cag.abm.attributes.opinion_policy`: policy identity/order/scope and short labels.
+- `cag.abm.attributes.opinion_survey`: survey questions, source columns, response scale, and numeric conversions.
+- `cag.abm.attributes.opinion_metrics`: package index and scoring helpers.
+
+Imports from the old `cag.abm.attributes.opinion` path are no longer supported.
+Externally created pickle artifacts that persisted `ClimatePolicyID` objects
+from the old module path may require migration before deserialization.
+
+### Survey profile contract
+
+CAG now exposes survey-construct levels via
+`SurveyedCitizen.get_survey_profile()`, which returns a new dictionary
+snapshot with seven string keys:
+`selftransc`, `selfenh`, `openness`, `conformtrad`, `sdo`, `edo`, `rwa`.
+
+Each exported value is the stored ordinal-level field value unchanged
+(including enum members, integers, `None`, and arbitrary numerics). These are
+stored ordinal levels, not original continuous survey scores.
+
+`SurveyedCitizen.get_trait_profile()` and bridge-only topic IDs/functions were
+removed. Update imports and callers accordingly.
+
 For work that moves reusable CAG capabilities into GABM, follow the
 [CAG to GABM Refactor Plan](documentation/planning/GABM_Refactor_Plan.md). It records the published
 dependency audit, ownership boundaries, implementation sequence, and validation
@@ -252,14 +278,164 @@ artifact without source overrides, and merge the dependent CAG integration.
 Keep the original golden fixtures unless an intentional behaviour change is
 separately approved.
 
-For the planned GABM 0.8.0 upgrade, note that the current `gabm~=0.7.2`
-constraint does not allow 0.8.0. A Git tag alone does not establish that the
-package is available on PyPI: verify the intended artifact is published before
-making CAG depend on it. Update the relevant runtime, development, packaging,
-and environment manifests together, then check the resolved GABM version and
-import path in a clean environment without an editable install or source
-override. Run focused attribute/codebook tests and the relevant CAG regression
-suite, preserving survey IDs and descriptions unless a change is intentional.
+For published-dependency upgrades (for example to GABM 0.9.0), verify the
+intended artifact is available on PyPI before changing CAG constraints. Update
+the relevant runtime, development, packaging, and environment manifests
+together, then check the resolved GABM version and import path in a clean
+environment without an editable install or source override. Run focused
+attribute/codebook tests and the relevant CAG regression suite, preserving
+survey IDs and descriptions unless a change is intentional.
+For CAG education specifically, the intended runtime representation is now a
+typed `Mapping[EducationID, str]` (custom mappings supported), exposed as
+`SurveyedNation.education_descriptions`. This is now the sole supported public
+education mapping field in CAG.
+
+Breaking-change policy for education mappings:
+- `SurveyedNation` no longer accepts `education_map=` as a constructor
+  parameter.
+- Pass `education_descriptions=` when constructing `SurveyedNation`.
+- Persona/rendering code looks up descriptions directly by `EducationID`;
+  missing IDs raise `KeyError` (no silent fallback text).
+- Unknown-education suppression is ID-based (`EducationID.UNKNOWN`), not
+  description-text based.
+- There is no separate runtime invariant that `EducationID.UNKNOWN` must be
+  present in every mapping. If a caller omits it and then renders a citizen
+  with `education_id == EducationID.UNKNOWN`, the direct lookup raises
+  `KeyError` clearly.
+
+For CAG ethnicity specifically, the intended runtime representation is a typed
+`Mapping[EthnicityID, str]` (custom mappings supported), exposed as
+`SurveyedNation.ethnicity_descriptions`. This is now the sole supported public
+ethnicity mapping field in CAG.
+
+## Refactor Restart Checklist
+
+Use this quick checklist when resuming after a pause, before making further
+module moves or API changes.
+
+1. **Confirm environment and dependency source**
+   - Use a clean published-package environment (currently `cag-pypi-090`).
+   - Verify `gabm` import path and version:
+     ```bash
+     python -c "import gabm, importlib.metadata as md; print(gabm.__file__); print(md.version('gabm'))"
+     ```
+   - Expected: `site-packages/.../gabm` and version `0.9.0`.
+
+2. **Preserve active behaviour invariants**
+   - Keep survey conversion rules unchanged (`rescale_1_6`, `rescale_1_7`).
+   - Keep persona values wording and ordering unchanged.
+   - Keep affinity scoring inputs/weight application unchanged.
+   - Keep survey-profile export semantics unchanged (snapshot dictionary;
+     stored ordinal-level values passed through unchanged).
+
+3. **Run bounded parity checks before broad edits**
+   - Focused survey/agent/population/integration/affinity suite:
+     ```bash
+     PYTHONPATH=src python -m pytest -q \
+       tests/abm/attributes/test_trait_adapter.py \
+       tests/abm/test_agent.py \
+       tests/abm/test_survey_population.py \
+       tests/integration/test_integration_baseline.py \
+       tests/abm/test_exposure.py
+     ```
+   - Record checkout state (clean/dirty) with results.
+
+4. **Apply one boundary change at a time**
+   - Prefer a package move or naming clarification per step.
+   - Avoid combining module relocation, API redesign, and behaviour changes.
+   - Update migration notes immediately in `CHANGE_LOG.md` and this guide.
+
+5. **Current next-slice target**
+   - Reassess placement of survey-runtime modules currently under
+     `cag.abm.attributes` (for example opinion survey/metrics concerns) versus
+     survey-runtime modules used during simulation administration.
+   - Keep survey-data ingestion responsibilities in `cag.io.survey`.
+
+Breaking-change policy for ethnicity mappings:
+- `SurveyedNation` no longer accepts `ethnicity_map=` as a constructor
+  parameter.
+- Pass `ethnicity_descriptions=` when constructing `SurveyedNation`.
+- Persona/rendering code looks up descriptions directly by `EthnicityID`;
+  missing IDs raise `KeyError` (no silent fallback text).
+- Ethnicity suppression in persona text is ID-based (`EthnicityID.UNKNOWN` and
+  `EthnicityID.OTHER`), not description-text based.
+- There is no separate runtime invariant that any specific key must be present
+  in every mapping. If a caller omits an ID that is later rendered, direct
+  lookup raises `KeyError` clearly.
+
+For CAG family specifically, the intended runtime representation is a typed
+`Mapping[FamilyID, str]` (custom mappings supported), exposed as
+`SurveyedNation.family_descriptions`. This is now the sole supported public
+family mapping field in CAG.
+
+Breaking-change policy for family mappings:
+- `SurveyedNation` no longer accepts `family_map=` as a constructor
+  parameter.
+- Pass `family_descriptions=` when constructing `SurveyedNation`.
+- Persona/rendering code looks up descriptions directly by `FamilyID`;
+  missing IDs raise `KeyError` (no silent fallback text).
+- Family suppression in persona text is ID-based (`FamilyID.UNKNOWN`), not
+  description-text based.
+- There is no separate runtime invariant that any specific key must be present
+  in every mapping. If a caller omits an ID that is later rendered, direct
+  lookup raises `KeyError` clearly.
+
+For CAG income specifically, the intended runtime representation is a typed
+`Mapping[IncomeID, str]` (custom mappings supported), exposed as
+`SurveyedNation.income_descriptions`. This is now the sole supported public
+income mapping field in CAG.
+
+Breaking-change policy for income mappings:
+- `SurveyedNation` no longer accepts `income_map=` as a constructor
+  parameter.
+- Pass `income_descriptions=` when constructing `SurveyedNation`.
+- Persona/rendering code looks up descriptions directly by `IncomeID`;
+  missing IDs raise `KeyError` (no silent fallback text).
+- Income suppression in persona text is ID-based (`IncomeID.UNKNOWN`), not
+  description-text based.
+- There is no separate runtime invariant that any specific key must be present
+  in every mapping. If a caller omits an ID that is later rendered, direct
+  lookup raises `KeyError` clearly.
+
+For CAG gender specifically, the intended runtime representation is a typed
+`Mapping[GenderID, str]` (custom mappings supported), exposed as
+`SurveyedNation.gender_descriptions`. This is now the sole supported public
+gender mapping field in CAG.
+
+Breaking-change policy for gender mappings:
+- `SurveyedNation` no longer accepts `gender_map=` as a constructor
+  parameter.
+- Pass `gender_descriptions=` when constructing `SurveyedNation`.
+- Persona/rendering code looks up descriptions directly by `GenderID`;
+  missing IDs raise `KeyError` (no silent fallback text).
+- Survey decoding remains unchanged in CAG (`male_dummy == 1` maps to
+  `GenderID.MALE`; all other values map to `GenderID.FEMALE`).
+- Network defaults remain unchanged (`DEFAULT_HOMOPHILY_ATTRIBUTES` does not
+  include gender).
+- There is no separate runtime invariant that any specific key must be present
+  in every mapping. If a caller omits an ID that is later rendered, direct
+  lookup raises `KeyError` clearly.
+
+For CAG region specifically, the intended runtime representation is a typed
+`Mapping[RegionID, str]` (custom mappings supported), exposed as
+`SurveyedNation.region_descriptions`. This is now the sole supported public
+region mapping field in CAG.
+
+Breaking-change policy for region mappings:
+- `SurveyedNation` no longer accepts `region_map=` as a constructor
+  parameter.
+- Pass `region_descriptions=` when constructing `SurveyedNation`.
+- Persona/rendering code looks up descriptions directly by `RegionID`;
+  missing IDs raise `KeyError` (no silent fallback text).
+- This replaces the previous unmapped-region `AttributeError`
+  (`None.description`) with an explicit `KeyError` when the region ID is
+  absent from the mapping.
+- Survey filtering/eligibility remains unchanged (no region filter added).
+- Exposure scoring and network defaults remain unchanged (still use
+  `SurveyedCitizen.region_id` IDs, not description text).
+- There is no separate runtime invariant that any specific key must be present
+  in every mapping. If a caller omits an ID that is later rendered, direct
+  lookup raises `KeyError` clearly.
 
 Update the [refactor plan](documentation/planning/GABM_Refactor_Plan.md) after each slice with commits,
 test/comparison evidence, and whether validation used editable source, an exact

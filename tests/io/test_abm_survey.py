@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 from unittest import mock
 
-from cag.abm.attributes.opinion import RESPONSE_LABELS, RESPONSE_SCALE
+from cag.abm.attributes.opinion_survey import RESPONSE_LABELS, RESPONSE_SCALE
 from cag.abm.survey import (
     NUMERIC_TO_LETTER,
     numeric_to_letter,

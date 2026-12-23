@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from cag.abm.attributes.opinion import ALL_CLIMATE_POLICIES, PACKAGE_SCOPE
+from cag.abm.attributes.opinion_policy import ALL_CLIMATE_POLICIES, PACKAGE_SCOPE
 from cag.io.results import (
     _CHECKPOINT_SKIP_KEYS,
     _RESULT_CSV_SCHEMAS,

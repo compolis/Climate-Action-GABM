@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 
 from cag.abm.agent import PoliticalAgent, _DEFAULT_PRO_CLIMATE_PROMPT, _DEFAULT_ANTI_CLIMATE_PROMPT
-from cag.abm.attributes.opinion import ClimatePolicyID, SURVEY_QUESTIONS
+from cag.abm.attributes.opinion_policy import ClimatePolicyID
+from cag.abm.attributes.opinion_survey import SURVEY_QUESTIONS
 
 
 class TestPoliticalAgentInit(unittest.TestCase):

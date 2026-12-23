@@ -1,10 +1,9 @@
-"""Trait vocabulary for Climate-Action-GABM persona/value attributes."""
+"""Trait vocabulary for persona/value attributes."""
 
 from enum import Enum
 
 # Local imports
 from gabm.abm.attribute import GABMAttributeID, GABMAttribute, GABMAttributeMap
-from gabm.abm.attributes.trait import TraitTopicID, TraitValue, TraitValueMap, Trait
 
 class TraitLevelID(GABMAttributeID, Enum):
     """
@@ -137,97 +136,6 @@ RWA = [
 
 RWA_items = {id: TraitLevel(id, desc) for id, desc in RWA}
 RWAMap = TraitLevelMap(RWA_items)
-
-# Phase-1 adapter IDs for bridging CAG trait levels to GABM Trait objects.
-# Deliberately separate from GABM Big Five IDs (0-4) to avoid accidental
-# semantic overlap when both vocabularies coexist.
-SELFTRANSC_TRAIT_TOPIC_ID = TraitTopicID(101)
-SELFENH_TRAIT_TOPIC_ID = TraitTopicID(102)
-OPENNESS_TRAIT_TOPIC_ID = TraitTopicID(103)
-CONFORMTRAD_TRAIT_TOPIC_ID = TraitTopicID(104)
-SDO_TRAIT_TOPIC_ID = TraitTopicID(105)
-EDO_TRAIT_TOPIC_ID = TraitTopicID(106)
-RWA_TRAIT_TOPIC_ID = TraitTopicID(107)
-
-
-def _level_as_int(level_id: TraitLevelID | int | None) -> int:
-    """Convert a trait level ID to a stable integer score."""
-    if level_id is None:
-        return UNKNOWN.id
-    value = getattr(level_id, "id", level_id)
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return UNKNOWN.id
-
-
-def level_to_trait(
-    *,
-    trait_topic_id: TraitTopicID,
-    level_id: TraitLevelID | int | None,
-    level_map: TraitLevelMap,
-) -> Trait:
-    """Adapt one CAG trait level to a GABM Trait object."""
-    value = _level_as_int(level_id)
-    level_key = TraitLevelID(value)
-    level_attr = level_map.get(level_key) or level_map.get(UNKNOWN)
-    description = level_attr.description if level_attr is not None else "unknown"
-    trait_value = TraitValue(trait_topic_id, value, description)
-    return Trait(
-        trait_topic_id,
-        TraitValueMap({trait_topic_id: trait_value}),
-        value,
-    )
-
-
-def build_trait_profile(
-    *,
-    selftransc_id: TraitLevelID | int | None = UNKNOWN,
-    selfenh_id: TraitLevelID | int | None = UNKNOWN,
-    openness_id: TraitLevelID | int | None = UNKNOWN,
-    conformtrad_id: TraitLevelID | int | None = UNKNOWN,
-    sdo_id: TraitLevelID | int | None = UNKNOWN,
-    edo_id: TraitLevelID | int | None = UNKNOWN,
-    rwa_id: TraitLevelID | int | None = UNKNOWN,
-) -> dict[TraitTopicID, Trait]:
-    """Build a GABM-style Trait profile from existing CAG trait levels."""
-    return {
-        SELFTRANSC_TRAIT_TOPIC_ID: level_to_trait(
-            trait_topic_id=SELFTRANSC_TRAIT_TOPIC_ID,
-            level_id=selftransc_id,
-            level_map=SelfTranscMap,
-        ),
-        SELFENH_TRAIT_TOPIC_ID: level_to_trait(
-            trait_topic_id=SELFENH_TRAIT_TOPIC_ID,
-            level_id=selfenh_id,
-            level_map=SelfEnhMap,
-        ),
-        OPENNESS_TRAIT_TOPIC_ID: level_to_trait(
-            trait_topic_id=OPENNESS_TRAIT_TOPIC_ID,
-            level_id=openness_id,
-            level_map=OpennessMap,
-        ),
-        CONFORMTRAD_TRAIT_TOPIC_ID: level_to_trait(
-            trait_topic_id=CONFORMTRAD_TRAIT_TOPIC_ID,
-            level_id=conformtrad_id,
-            level_map=ConformTradMap,
-        ),
-        SDO_TRAIT_TOPIC_ID: level_to_trait(
-            trait_topic_id=SDO_TRAIT_TOPIC_ID,
-            level_id=sdo_id,
-            level_map=SDOMap,
-        ),
-        EDO_TRAIT_TOPIC_ID: level_to_trait(
-            trait_topic_id=EDO_TRAIT_TOPIC_ID,
-            level_id=edo_id,
-            level_map=EDOMap,
-        ),
-        RWA_TRAIT_TOPIC_ID: level_to_trait(
-            trait_topic_id=RWA_TRAIT_TOPIC_ID,
-            level_id=rwa_id,
-            level_map=RWAMap,
-        ),
-    }
 
 def rescale_1_6(val : int) -> TraitLevelID: 
     """

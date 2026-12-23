@@ -12,14 +12,16 @@ from pathlib import Path
 import pandas as pd
 
 from cag.abm.agent import PoliticalAgent
-from cag.abm.attributes.opinion import (
+from cag.abm.attributes.opinion_metrics import compute_package_index
+from cag.abm.attributes.opinion_policy import (
     ALL_CLIMATE_POLICIES,
     ClimatePolicyID,
     PACKAGE_SCOPE,
+)
+from cag.abm.attributes.opinion_survey import (
     PRO_CLIMATE_INDEX_COLUMN,
     SURVEY_COLUMN_MAP,
     SURVEY_QUESTIONS,
-    compute_package_index,
 )
 from cag.abm.political_messages import load_message_pool
 from cag.abm.config.memory import resolve_memory_config

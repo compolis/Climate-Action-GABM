@@ -6,7 +6,8 @@ from unittest.mock import patch, MagicMock
 
 from cag.abm.agent import SurveyedCitizen, PoliticalAgent
 from cag.abm.environment import SurveyedNation
-from cag.abm.attributes.opinion import ClimatePolicyID, PACKAGE_SCOPE, SURVEY_QUESTIONS, PRO_CLIMATE_INDEX_COLUMN
+from cag.abm.attributes.opinion_policy import ClimatePolicyID, PACKAGE_SCOPE
+from cag.abm.attributes.opinion_survey import PRO_CLIMATE_INDEX_COLUMN, SURVEY_QUESTIONS
 from cag.abm.democracy.elections.brexit import BrexitVoteID
 from cag.abm.democracy.elections.ukge2019 import UKGE2019VoteID
 from cag.abm.attributes.politics import PoliticsID

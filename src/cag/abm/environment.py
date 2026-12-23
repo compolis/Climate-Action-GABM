@@ -5,28 +5,36 @@ Environment module for Climate-Action-GABM.
 # Standard library imports
 import logging
 import random
+from collections.abc import Mapping
 import pandas as pd
 from typing import Dict
 import networkx as nx
 # GABM imports
 from gabm.abm.environment import Nation
-from gabm.abm.attributes.gender import GenderMap
+from gabm.abm.attributes.gender import GenderID
 from cag.abm.attributes.politics import PoliticsID
 # Local imports
 from gabm.abm.attributes.opinion import OpinionTopicID, Opinion
 from cag.abm.agent import PoliticalAgent, NEUTRAL_PERSONA_TEXT
 from cag.abm.democracy.elections.brexit import BrexitVoteID
 from cag.abm.democracy.elections.ukge2019 import UKGE2019VoteID
-from cag.abm.attributes.region import RegionID, UKRegionMap
-from cag.abm.attributes.education import EducationID, SurveyEducationMap
-from cag.abm.attributes.ethnicity import SurveyEthnicityMap
-from cag.abm.attributes.income import SurveyIncomeMap
+from cag.abm.attributes.region import (
+    RegionID,
+    ensure_region_descriptions,
+)
+from cag.abm.attributes.education import (
+    EducationID,
+    ensure_education_descriptions,
+)
+from cag.abm.attributes.ethnicity import EthnicityID, ensure_ethnicity_descriptions
+from cag.abm.attributes.income import IncomeID, ensure_income_descriptions
 from cag.abm.attributes.politics import SurveyPoliticsMap
-from cag.abm.attributes.family import SurveyFamilyMap
+from cag.abm.attributes.family import FamilyID, ensure_family_descriptions
 from cag.abm.democracy.elections.ukge2019 import UKGE2019VoteMap
 from cag.abm.democracy.elections.brexit import BrexitVoteMap
 from cag.abm.attributes.trait import TraitLevelMap
-from cag.abm.attributes.opinion import PACKAGE_SCOPE, ordinal_score
+from cag.abm.attributes.opinion_metrics import ordinal_score
+from cag.abm.attributes.opinion_policy import PACKAGE_SCOPE
 # Political-exposure vocabularies (target marginals + affinity weights) and
 # their resolvers now live in cag.abm.config.exposure. They are imported
 # here and re-exported so the affinity scoring / assignment logic below and
@@ -265,18 +273,18 @@ class SurveyedNation(Nation):
             Inherits all attributes from :class:`Nation`.
 
     Attributes:
-        region_map (UKRegionMap):
-            A UKRegionMap instance for region attribute lookups.
-        education_map (SurveyEducationMap):
-            A SurveyEducationMap instance for education attribute lookups.
-        ethnicity_map (SurveyEthnicityMap):
-            A SurveyEthnicityMap instance for ethnicity attribute lookups.
-        income_map (SurveyIncomeMap):
-            A SurveyIncomeMap instance for income attribute lookups.
+        region_descriptions (Mapping[RegionID, str]):
+            Region description mapping used for persona rendering.
+        education_descriptions (Mapping[EducationID, str]):
+            Education description mapping used for persona rendering.
+        ethnicity_descriptions (Mapping[EthnicityID, str]):
+            Ethnicity description mapping used for persona rendering.
+        income_descriptions (Mapping[IncomeID, str]):
+            Income description mapping used for persona rendering.
         politics_map (SurveyPoliticsMap):
             A SurveyPoliticsMap instance for politics attribute lookups.
-        family_map (SurveyFamilyMap):
-            A SurveyFamilyMap instance for family attribute lookups.
+        family_descriptions (Mapping[FamilyID, str]):
+            Family description mapping used for persona rendering.
         ukge2019_vote_map (UKGE2019VoteMap):
             A UKGE2019VoteMap instance for UK General Election 2019 vote attribute lookups.
         brexit_vote_map (BrexitVoteMap):
@@ -297,14 +305,14 @@ class SurveyedNation(Nation):
             A trait-level map for right-wing authoritarianism lookups.
     """
     def __init__(self, year: int = 2026, place: str = "UK", 
-        gender_map: GenderMap = None,
+        gender_descriptions: Mapping[GenderID, str] | None = None,
         opinions: Dict[OpinionTopicID, Opinion] = None,
-        region_map: UKRegionMap = None,
-        education_map: SurveyEducationMap = None,
-        ethnicity_map: SurveyEthnicityMap = None,
-        income_map: SurveyIncomeMap = None,
+        region_descriptions: Mapping[RegionID, str] | None = None,
+        education_descriptions: Mapping[EducationID, str] | None = None,
+        ethnicity_descriptions: Mapping[EthnicityID, str] | None = None,
+        income_descriptions: Mapping[IncomeID, str] | None = None,
         politics_map: SurveyPoliticsMap = None,
-        family_map: SurveyFamilyMap = None,
+        family_descriptions: Mapping[FamilyID, str] | None = None,
         ukge2019_vote_map: UKGE2019VoteMap = None,
         brexit_vote_map: BrexitVoteMap = None,
         selftransc_map: TraitLevelMap = None,
@@ -321,23 +329,23 @@ class SurveyedNation(Nation):
                 The current year in the simulation.
             place (str):
                 The name of the nation.
-            gender_map (GenderMap):
-                A GenderMap instance for gender attribute lookups.
+            gender_descriptions (Mapping[GenderID, str]):
+                Gender description mapping used by CAG persona rendering.
             opinions (Dict[OpinionTopicID, Opinion]):
                 A dictionary of opinions, where the key is an OpinionTopicID and the value is an Opinion object.
                 This allows the environment to have an overview of opinions of Persons and OpinionatedGroups.
-            region_map (UKRegionMap):
-                A UKRegionMap instance for region attribute lookups.
-            education_map (SurveyEducationMap):
-                A SurveyEducationMap instance for education attribute lookups.
-            ethnicity_map (SurveyEthnicityMap):
-                A SurveyEthnicityMap instance for ethnicity attribute lookups.
-            income_map (SurveyIncomeMap):
-                A SurveyIncomeMap instance for income attribute lookups.
+            region_descriptions (Mapping[RegionID, str]):
+                Region description mapping used by CAG persona rendering.
+            education_descriptions (Mapping[EducationID, str]):
+                Education description mapping used by CAG persona rendering.
+            ethnicity_descriptions (Mapping[EthnicityID, str]):
+                Ethnicity description mapping used by CAG persona rendering.
+            income_descriptions (Mapping[IncomeID, str]):
+                Income description mapping used by CAG persona rendering.
             politics_map (SurveyPoliticsMap):
                 A SurveyPoliticsMap instance for politics attribute lookups.
-            family_map (SurveyFamilyMap):
-                A SurveyFamilyMap instance for family attribute lookups.
+            family_descriptions (Mapping[FamilyID, str]):
+                Family description mapping used by CAG persona rendering.
             ukge2019_vote_map (UKGE2019VoteMap):
                 A UKGE2019VoteMap instance for UK General Election 2019 vote attribute lookups.
             brexit_vote_map (BrexitVoteMap):
@@ -357,12 +365,30 @@ class SurveyedNation(Nation):
             rwa_map (TraitLevelMap):
                 A trait-level map for right-wing authoritarianism lookups.
         """
-        super().__init__(year=year, name=place, gender_map=gender_map, opinions=opinions,
-            region_map=region_map, education_map=education_map,
-            income_map=income_map)
-        self.ethnicity_map = ethnicity_map if ethnicity_map is not None else SurveyEthnicityMap()
+        region_descriptions = ensure_region_descriptions(
+            region_descriptions,
+        )
+        education_descriptions = ensure_education_descriptions(
+            education_descriptions,
+        )
+        ethnicity_descriptions = ensure_ethnicity_descriptions(
+            ethnicity_descriptions,
+        )
+        income_descriptions = ensure_income_descriptions(
+            income_descriptions,
+        )
+        family_descriptions = ensure_family_descriptions(
+            family_descriptions,
+        )
+        super().__init__(year=year, name=place, gender_descriptions=gender_descriptions, opinions=opinions,
+            education_descriptions=education_descriptions,
+            income_descriptions=income_descriptions)
+        self.region_descriptions = region_descriptions
+        self.education_descriptions = education_descriptions
+        self.ethnicity_descriptions = ethnicity_descriptions
+        self.income_descriptions = income_descriptions
         self.politics_map = politics_map
-        self.family_map = family_map
+        self.family_descriptions = family_descriptions
         self.ukge2019_vote_map = ukge2019_vote_map
         self.brexit_vote_map = brexit_vote_map
         self.selftransc_map = selftransc_map

@@ -16,23 +16,24 @@ import networkx as nx
 import pandas as pd
 import pytest
 
-from gabm.abm.attributes.gender import GenderID, GenderMap
+from gabm.abm.attributes.gender import GENDER_DESCRIPTIONS, GenderID
 
 from cag.abm.agent import SurveyedCitizen
-from cag.abm.attributes.education import EducationID, SurveyEducationMap
-from cag.abm.attributes.ethnicity import EthnicityID, SurveyEthnicityMap
-from cag.abm.attributes.family import FamilyID, SurveyFamilyMap
-from cag.abm.attributes.income import IncomeID, SurveyIncomeMap
+from cag.abm.attributes.education import EducationID, EDUCATION_DESCRIPTIONS
+from cag.abm.attributes.ethnicity import EthnicityID, ETHNICITY_DESCRIPTIONS
+from cag.abm.attributes.family import FamilyID, FAMILY_DESCRIPTIONS
+from cag.abm.attributes.income import INCOME_DESCRIPTIONS, IncomeID
 from cag.abm.attributes.trait import (
     HIGH, LOW, MODERATE, ConformTradMap, EDOMap, OpennessMap, RWAMap,
     SDOMap, SelfEnhMap, SelfTranscMap,
 )
-from cag.abm.attributes.opinion import (
-    ALL_CLIMATE_POLICIES, ClimatePolicyID, SURVEY_COLUMN_MAP,
+from cag.abm.attributes.opinion_policy import ALL_CLIMATE_POLICIES, ClimatePolicyID
+from cag.abm.attributes.opinion_survey import (
     PRO_CLIMATE_INDEX_COLUMN,
+    SURVEY_COLUMN_MAP,
 )
 from cag.abm.attributes.politics import PoliticsID, SurveyPoliticsMap
-from cag.abm.attributes.region import RegionID, UKRegionMap
+from cag.abm.attributes.region import RegionID, REGION_DESCRIPTIONS
 from cag.abm.democracy.elections.brexit import BrexitVoteID, BrexitVoteMap
 from cag.abm.democracy.elections.ukge2019 import UKGE2019VoteID, UKGE2019VoteMap
 from cag.abm.environment import SurveyedNation
@@ -64,10 +65,10 @@ def _digest(value):
 def _make_nation():
     nation = SurveyedNation(
         year=2026, place="UK",
-        gender_map=GenderMap(), region_map=UKRegionMap(),
-        education_map=SurveyEducationMap(), ethnicity_map=SurveyEthnicityMap(),
-        income_map=SurveyIncomeMap(), politics_map=SurveyPoliticsMap(),
-        family_map=SurveyFamilyMap(),
+        gender_descriptions=GENDER_DESCRIPTIONS, region_descriptions=REGION_DESCRIPTIONS,
+        education_descriptions=EDUCATION_DESCRIPTIONS, ethnicity_descriptions=ETHNICITY_DESCRIPTIONS,
+        income_descriptions=INCOME_DESCRIPTIONS, politics_map=SurveyPoliticsMap(),
+        family_descriptions=FAMILY_DESCRIPTIONS,
         ukge2019_vote_map=UKGE2019VoteMap(0), brexit_vote_map=BrexitVoteMap(1),
         selftransc_map=SelfTranscMap, selfenh_map=SelfEnhMap,
         openness_map=OpennessMap, conformtrad_map=ConformTradMap,

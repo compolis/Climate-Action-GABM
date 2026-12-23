@@ -1,15 +1,14 @@
 """
-Income module for Climate-Action-GABM.
+Income attribute definitions.
 """
 
 # Standard library imports
+from collections.abc import Mapping
 from enum import Enum
 # Local imports
-from gabm.abm.attributes.income import Income
-from gabm.abm.attribute import GABMAttributeID, GABMAttributeMap
+from gabm.abm.attribute import GABMAttributeID
 
 class IncomeID(GABMAttributeID, Enum):
-    """Identifier for CAG's survey income categories, not GABM's codebook."""
     UNKNOWN = 0
     UNDER_5000 = 1
     BETWEEN_5000_AND_9999 = 2
@@ -27,7 +26,7 @@ class IncomeID(GABMAttributeID, Enum):
     BETWEEN_100000_AND_149999 = 14
     OVER_150000 = 15
 
-SURVEY_INCOME_DESCRIPTIONS: dict[IncomeID, str] = {
+INCOME_DESCRIPTIONS: dict[IncomeID, str] = {
     IncomeID.UNKNOWN: "unknown",
     IncomeID.UNDER_5000: "under £5,000 per year",
     IncomeID.BETWEEN_5000_AND_9999: "£5,000 - £9,999 per year",
@@ -47,11 +46,8 @@ SURVEY_INCOME_DESCRIPTIONS: dict[IncomeID, str] = {
 }
 
 
-class SurveyIncomeMap(GABMAttributeMap):
-    """A mapping of survey Income IDs to Income attributes."""
-
-    def __init__(self):
-        super().__init__({
-            income_id: Income(income_id, description)
-            for income_id, description in SURVEY_INCOME_DESCRIPTIONS.items()
-        })
+def ensure_income_descriptions(
+    descriptions: Mapping[IncomeID, str] | None = None,
+) -> Mapping[IncomeID, str]:
+    """Return the canonical income description mapping."""
+    return INCOME_DESCRIPTIONS if descriptions is None else descriptions

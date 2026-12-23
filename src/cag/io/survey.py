@@ -111,7 +111,7 @@ def load(file_path: str | Path, required_columns: list[str] = None) -> 'pd.DataF
         logging.warning(f"Could not convert 'ID' column to int: {e}")
     # Filter out rows with unmapped attribute values (would crash on map lookup).
     # Education 19="Don't know", 20="Prefer not to say" → no SurveyEducationMap entry.
-    # Ethnicity 6="Other" (codebook) → no SurveyEthnicityMap entry.
+    # Ethnicity 6="Other" (codebook) → no ETHNICITY_DESCRIPTIONS entry.
     # pastvote_EURef 4="Can't remember" → no BrexitVoteID entry.
     # Political_Left_Right: all values 1-8 are mapped (incl. 8="Don't know").
     # Education 18="Other technical…" IS mapped; ethnicity 5="Refused" IS mapped.

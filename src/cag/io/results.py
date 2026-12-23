@@ -17,13 +17,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from cag.abm.attributes.opinion import (
+from cag.abm.attributes.opinion_metrics import compute_package_index
+from cag.abm.attributes.opinion_policy import (
     ALL_CLIMATE_POLICIES,
     ClimatePolicyID,
     PACKAGE_SCOPE,
+)
+from cag.abm.attributes.opinion_survey import (
     PRO_CLIMATE_INDEX_COLUMN,
     SURVEY_COLUMN_MAP,
-    compute_package_index,
 )
 from cag.io.aggregators import (
     _resolve_timeline_sample_ids,

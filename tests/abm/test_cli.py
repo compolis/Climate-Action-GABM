@@ -192,11 +192,11 @@ class TestArgparseTypeHelpers(TestCase):
         self.assertEqual(cli._int_or_none("42"), 42)
 
     def test_package_policies_all(self):
-        from cag.abm.attributes.opinion import ALL_CLIMATE_POLICIES
+        from cag.abm.attributes.opinion_policy import ALL_CLIMATE_POLICIES
         self.assertEqual(cli._package_policies_arg("all"), list(ALL_CLIMATE_POLICIES))
 
     def test_package_policies_list(self):
-        from cag.abm.attributes.opinion import ClimatePolicyID
+        from cag.abm.attributes.opinion_policy import ClimatePolicyID
         result = cli._package_policies_arg("1,3,5")
         self.assertEqual(result, [ClimatePolicyID(1), ClimatePolicyID(3), ClimatePolicyID(5)])
 

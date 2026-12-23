@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from cag.abm.agent import SurveyedCitizen
-from cag.abm.attributes.opinion import ClimatePolicyID, PACKAGE_SCOPE
+from cag.abm.attributes.opinion_policy import ClimatePolicyID, PACKAGE_SCOPE
 from cag.abm.memory import render_recent_own_reasoning, render_recent_reflections
 
 

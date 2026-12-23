@@ -1,15 +1,14 @@
 """
-Region module for Climate-Action-GABM.
+Region attribute definitions.
 """
 
 # Standard library imports
+from collections.abc import Mapping
 from enum import Enum
 # Local imports
-from gabm.abm.attributes.region import Region
-from gabm.abm.attribute import GABMAttributeID, GABMAttributeMap
+from gabm.abm.attribute import GABMAttributeID
 
 class RegionID(GABMAttributeID, Enum):
-    """Identifier for CAG's survey UK regions, not GABM's generic regions."""
     UNKNOWN = 0
     NORTH_EAST = 1
     NORTH_WEST = 2
@@ -25,7 +24,7 @@ class RegionID(GABMAttributeID, Enum):
     NORTHERN_IRELAND = 12
     NON_UK = 13
 
-SURVEY_REGION_DESCRIPTIONS: dict[RegionID, str] = {
+REGION_DESCRIPTIONS: dict[RegionID, str] = {
     RegionID.UNKNOWN: "unknown",
     RegionID.NORTH_EAST: "North East",
     RegionID.NORTH_WEST: "North West",
@@ -42,12 +41,12 @@ SURVEY_REGION_DESCRIPTIONS: dict[RegionID, str] = {
     RegionID.NON_UK: "Non UK",
 }
 
-
-class UKRegionMap(GABMAttributeMap):
-    """A mapping of survey Region IDs to Region attributes."""
-
-    def __init__(self):
-        super().__init__({
-            region_id: Region(region_id, description)
-            for region_id, description in SURVEY_REGION_DESCRIPTIONS.items()
-        })
+def ensure_region_descriptions(
+    region_descriptions: Mapping[RegionID, str] | None = None,
+) -> Mapping[RegionID, str]:
+    """Return region descriptions, defaulting to the canonical survey catalog."""
+    return (
+        REGION_DESCRIPTIONS
+        if region_descriptions is None
+        else region_descriptions
+    )

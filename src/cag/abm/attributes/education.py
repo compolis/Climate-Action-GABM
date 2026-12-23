@@ -1,15 +1,14 @@
 """
-Education module for Climate-Action-GABM.
+Education attribute definitions.
 """
 
 # Standard library imports
+from collections.abc import Mapping
 from enum import Enum
 # Local imports
-from gabm.abm.attributes.education import Education
-from gabm.abm.attribute import GABMAttributeID, GABMAttributeMap
+from gabm.abm.attribute import GABMAttributeID
 
 class EducationID(GABMAttributeID, Enum):
-    """Identifier for CAG's survey education categories, not GABM's codebook."""
     UNKNOWN = 0
     NO_FORMAL_QUALIFICATIONS = 1
     YOUTH_TRAINING_CERTIFICATE = 2
@@ -31,7 +30,7 @@ class EducationID(GABMAttributeID, Enum):
     OTHER_TECHNICAL_PROFESSIONAL_OR_HIGHER_QUALIFICATION = 18
 
 
-SURVEY_EDUCATION_DESCRIPTIONS: dict[EducationID, str] = {
+EDUCATION_DESCRIPTIONS: dict[EducationID, str] = {
     EducationID.UNKNOWN: "unknown",
     EducationID.NO_FORMAL_QUALIFICATIONS: "no formal qualifications",
     EducationID.YOUTH_TRAINING_CERTIFICATE: "youth training certificate/skillseekers",
@@ -54,13 +53,8 @@ SURVEY_EDUCATION_DESCRIPTIONS: dict[EducationID, str] = {
 }
 
 
-class SurveyEducationMap(GABMAttributeMap):
-    """A mapping of EducationIds to Education.
-
-    Defaults are defined in ``SURVEY_EDUCATION_DESCRIPTIONS``.
-    """
-    def __init__(self):
-        super().__init__({
-            education_id: Education(education_id, description)
-            for education_id, description in SURVEY_EDUCATION_DESCRIPTIONS.items()
-        })
+def ensure_education_descriptions(
+    descriptions: Mapping[EducationID, str] | None = None,
+) -> Mapping[EducationID, str]:
+    """Return the canonical education description mapping."""
+    return EDUCATION_DESCRIPTIONS if descriptions is None else descriptions

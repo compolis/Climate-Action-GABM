@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 
-from cag.abm.attributes.opinion import (
+from cag.abm.attributes.opinion_policy import (
     ClimatePolicyID,
     PACKAGE_SCOPE,
     SURVEY_SHORT_LABELS,

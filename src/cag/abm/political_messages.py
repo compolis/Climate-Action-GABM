@@ -258,7 +258,7 @@ class MessagePool:
           - the literal string ``"PACKAGE"``    -> unchanged
           - a numeric ``str``                   -> validated, unchanged
           - any object with an ``.id`` attribute holding an int
-            (e.g. ``ClimatePolicyID`` from :mod:`cag.abm.attributes.opinion`)
+            (e.g. ``ClimatePolicyID`` from :mod:`cag.abm.attributes.opinion_policy`)
         """
         if isinstance(policy_key, str):
             return (side, policy_key)

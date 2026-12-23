@@ -4,7 +4,7 @@ from copy import deepcopy
 from unittest.mock import Mock
 
 from cag.abm.agent import SurveyedCitizen
-from cag.abm.attributes.opinion import ClimatePolicyID, PACKAGE_SCOPE
+from cag.abm.attributes.opinion_policy import ClimatePolicyID, PACKAGE_SCOPE
 from cag.abm.config.memory import resolve_memory_config
 
 

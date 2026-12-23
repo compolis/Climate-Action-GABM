@@ -20,7 +20,7 @@ from unittest.mock import MagicMock
 import pandas as pd
 
 
-from cag.abm.attributes.opinion import ClimatePolicyID
+from cag.abm.attributes.opinion_policy import ClimatePolicyID
 from cag.abm.sim import (
     _CHECKPOINT_SKIP_KEYS,
     _RESULT_CSV_SCHEMAS,

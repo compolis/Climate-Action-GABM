@@ -1,13 +1,13 @@
 """
-Politics module for Climate-Action-GABM.
+Politics attribute definitions.
 """
 from enum import Enum
 
+# Local imports
 from gabm.abm.attribute import GABMAttributeID, GABMAttribute, GABMAttributeMap
 
 
 class PoliticsID(GABMAttributeID, Enum):
-    """Identifier for the survey's political-spectrum categories."""
     UNKNOWN = 0
     VERY_LEFT_WING = 1
     FAIRLY_LEFT_WING = 2
@@ -24,7 +24,7 @@ class Politics(GABMAttribute):
     def __init__(self, politics_id: PoliticsID, description: str):
         super().__init__(politics_id, description)
 
-SURVEY_POLITICS_DESCRIPTIONS: dict[PoliticsID, str] = {
+POLITICS_DESCRIPTIONS: dict[PoliticsID, str] = {
     PoliticsID.UNKNOWN: "unknown",
     PoliticsID.VERY_LEFT_WING: "very left-wing",
     PoliticsID.FAIRLY_LEFT_WING: "fairly left-wing",
@@ -43,5 +43,5 @@ class SurveyPoliticsMap(GABMAttributeMap):
     def __init__(self):
         super().__init__({
             politics_id: Politics(politics_id, description)
-            for politics_id, description in SURVEY_POLITICS_DESCRIPTIONS.items()
+            for politics_id, description in POLITICS_DESCRIPTIONS.items()
         })

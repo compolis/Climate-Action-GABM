@@ -8,8 +8,10 @@ import pytest
 from cag import __main__ as cli
 from cag.abm.population import citizen_from_survey_row
 from cag.abm.attributes.trait import HIGH, LOW, MODERATE, UNKNOWN
-from cag.abm.attributes.opinion import (
-    ClimatePolicyID, PRO_CLIMATE_INDEX_COLUMN, SURVEY_COLUMN_MAP,
+from cag.abm.attributes.opinion_policy import ClimatePolicyID
+from cag.abm.attributes.opinion_survey import (
+    PRO_CLIMATE_INDEX_COLUMN,
+    SURVEY_COLUMN_MAP,
 )
 from cag.io.survey import load
 

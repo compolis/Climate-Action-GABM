@@ -8,11 +8,12 @@ import pytest
 
 from cag.abm.agent import SurveyedCitizen
 from cag.abm.survey import NUMERIC_TO_LETTER
-from cag.abm.attributes.opinion import (
+from cag.abm.attributes.opinion_policy import (
     ClimatePolicyID,
     PACKAGE_SCOPE,
     SURVEY_SHORT_LABELS,
 )
+from cag.abm.attributes.opinion_survey import RESPONSE_SCALE
 from cag.abm.config.memory import resolve_memory_config
 
 
@@ -565,7 +566,7 @@ class TestEodSurveyOrderShuffle:
 
     def test_same_seed_same_day_same_order(self):
         import random
-        from cag.abm.attributes.opinion import ALL_CLIMATE_POLICIES
+        from cag.abm.attributes.opinion_policy import ALL_CLIMATE_POLICIES
         policies = list(ALL_CLIMATE_POLICIES)
         a = list(policies); random.Random(42 * 1000 + 1).shuffle(a)
         b = list(policies); random.Random(42 * 1000 + 1).shuffle(b)
@@ -573,7 +574,7 @@ class TestEodSurveyOrderShuffle:
 
     def test_different_days_different_orders(self):
         import random
-        from cag.abm.attributes.opinion import ALL_CLIMATE_POLICIES
+        from cag.abm.attributes.opinion_policy import ALL_CLIMATE_POLICIES
         policies = list(ALL_CLIMATE_POLICIES)
         orders = []
         for day in range(1, 6):
@@ -585,7 +586,7 @@ class TestEodSurveyOrderShuffle:
 
     def test_shuffled_set_equals_input_set(self):
         import random
-        from cag.abm.attributes.opinion import ALL_CLIMATE_POLICIES
+        from cag.abm.attributes.opinion_policy import ALL_CLIMATE_POLICIES
         policies = list(ALL_CLIMATE_POLICIES)
         shuffled = list(policies)
         random.Random(42 * 1000 + 1).shuffle(shuffled)
@@ -604,7 +605,7 @@ class TestNumericToLetter:
             assert num in NUMERIC_TO_LETTER
 
     def test_matches_response_scale_inverse(self):
-        from cag.abm.attributes.opinion import RESPONSE_SCALE
+        from cag.abm.attributes.opinion_survey import RESPONSE_SCALE
         for letter, num in RESPONSE_SCALE.items():
             assert NUMERIC_TO_LETTER[num] == letter
 

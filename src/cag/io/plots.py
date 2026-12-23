@@ -10,7 +10,7 @@ and tests can keep importing from either location.
 import logging
 from pathlib import Path
 
-from cag.abm.attributes.opinion import ClimatePolicyID
+from cag.abm.attributes.opinion_policy import ClimatePolicyID
 
 
 def _policy_short_names():

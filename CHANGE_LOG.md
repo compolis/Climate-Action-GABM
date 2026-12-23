@@ -4,6 +4,113 @@ A summary of changes are documented in this file.
 
 ## [Unreleased]
 
+- **Prepared CAG for published GABM 0.9.0.** Updated runtime, development,
+  packaging, and environment manifests from `gabm~=0.8.0` to `gabm~=0.9.0`,
+  including quickstart/developer guidance for validating against the published
+  PyPI artifact in a clean non-editable environment.
+
+- **Survey-profile API replacement (breaking API change).** CAG now exposes
+  survey construct levels through `SurveyedCitizen.get_survey_profile()`,
+  returning a new dictionary snapshot with keys `selftransc`, `selfenh`,
+  `openness`, `conformtrad`, `sdo`, `edo`, and `rwa`. Values are exported
+  exactly as stored ordinal-level fields (including enum members, integers,
+  `None`, and arbitrary numerics). Trait descriptions remain external CAG
+  mappings (`selftransc_map`, `selfenh_map`, `openness_map`, `conformtrad_map`,
+  `sdo_map`, `edo_map`, `rwa_map`) used by persona rendering.
+  **Migration note:** `SurveyedCitizen.get_trait_profile()` and bridge-only
+  trait-topic IDs/functions were removed; callers must switch to
+  `get_survey_profile()` and, where needed, consume level-description maps
+  explicitly.
+  **Compatibility note:** this release documents an API break; it does not
+  guarantee compatibility for externally serialized bridge-return structures or
+  for all external pickle workflows.
+  **RWA documentation note:** processed survey documentation labels the derived
+  RWA index as continuous 1–6, but item-level derivation is not independently
+  verified here.
+  **Validation note:** this survey-profile change most recently passed targeted
+  and integration checks as **110 passed, 2 subtests passed** against local
+  editable CAG and GABM checkouts with unrelated uncommitted edits present
+  (dirty working trees), not clean committed snapshots. This is distinct from
+  the earlier survey-profile validation run (**108 passed, 2 subtests passed**)
+  and from the prior trait-migration validation result (**106 passed, 2
+  subtests passed**).
+
+- **Opinion module responsibility split (breaking import-path change).**
+  Opinion concerns are now split into:
+  `cag.abm.attributes.opinion_policy` (policy IDs/order/scope/short labels),
+  `cag.abm.attributes.opinion_survey` (question text, survey columns,
+  response scale, and numeric conversions), and
+  `cag.abm.attributes.opinion_metrics` (package index and scoring helpers).
+  **Migration note:** imports from `cag.abm.attributes.opinion` must be
+  updated to one or more of the new modules. Runtime behavior is preserved:
+  policy IDs/order, wording, conversions, outputs, deterministic policy-order
+  shuffle, and the active end-of-day path still does not apply clamping.
+  External pickle artifacts that persisted `ClimatePolicyID` objects from the
+  old module path (`cag.abm.attributes.opinion`) may not deserialize without
+  migration because the enum class now lives in
+  `cag.abm.attributes.opinion_policy`.
+
+- **Education mapping simplification (breaking, CAG-only).** CAG now uses a
+  single canonical education codebook interface:
+  `SurveyedNation.education_descriptions: Mapping[EducationID, str]`.
+  Persona/rendering code performs direct ID lookup and raises `KeyError` for
+  unmapped IDs. Unknown-education suppression is now ID-based
+  (`EducationID.UNKNOWN`), not description-text based.
+  **Migration note:** `SurveyedNation` no longer accepts `education_map=` in
+  its constructor; callers must pass `education_descriptions=` and update any
+  legacy `.description` object-map usage to direct string mapping access.
+
+- **Ethnicity mapping simplification (breaking, CAG-only).** CAG now uses a
+  single canonical ethnicity codebook interface:
+  `SurveyedNation.ethnicity_descriptions: Mapping[EthnicityID, str]`.
+  Persona/rendering code performs direct ID lookup and raises `KeyError` for
+  unmapped IDs. Ethnicity suppression is now ID-based
+  (`EthnicityID.UNKNOWN` and `EthnicityID.OTHER`), not description-text based.
+  **Migration note:** `SurveyedNation` no longer accepts `ethnicity_map=` in
+  its constructor; callers must pass `ethnicity_descriptions=` and update any
+  legacy `.description` object-map usage to direct string mapping access.
+
+- **Family mapping simplification (breaking, CAG-only).** CAG now uses a
+  single canonical family codebook interface:
+  `SurveyedNation.family_descriptions: Mapping[FamilyID, str]`.
+  Persona/rendering code performs direct ID lookup and raises `KeyError` for
+  unmapped IDs. Family suppression is now ID-based (`FamilyID.UNKNOWN`), not
+  description-text based.
+  **Migration note:** `SurveyedNation` no longer accepts `family_map=` in
+  its constructor; callers must pass `family_descriptions=` and update any
+  legacy `.description` object-map usage to direct string mapping access.
+
+- **Income mapping simplification (breaking, CAG + local GABM integration).**
+  CAG now uses a single canonical income codebook interface:
+  `SurveyedNation.income_descriptions: Mapping[IncomeID, str]`.
+  Persona/rendering code performs direct ID lookup and raises `KeyError` for
+  unmapped IDs. Income suppression is now ID-based (`IncomeID.UNKNOWN`), not
+  description-text based.
+  **Migration note:** `SurveyedNation` no longer accepts `income_map=` in
+  its constructor; callers must pass `income_descriptions=` and update any
+  legacy `.description` object-map usage to direct string mapping access.
+
+- **Gender mapping simplification (breaking, CAG + local GABM integration).**
+  CAG now uses a single canonical gender codebook interface:
+  `SurveyedNation.gender_descriptions: Mapping[GenderID, str]`.
+  Persona/rendering code performs direct ID lookup and raises `KeyError` for
+  unmapped IDs.
+  **Migration note:** `SurveyedNation` no longer accepts `gender_map=` in
+  its constructor; callers must pass `gender_descriptions=` and update any
+  legacy `.description` object-map usage to direct string mapping access.
+
+- **Region mapping simplification (breaking, CAG + local GABM integration).**
+  CAG now uses a single canonical region codebook interface:
+  `SurveyedNation.region_descriptions: Mapping[RegionID, str]`.
+  Persona/rendering code performs direct ID lookup and raises `KeyError` for
+  unmapped IDs.
+  **Migration note:** `SurveyedNation` no longer accepts `region_map=` in
+  its constructor; callers must pass `region_descriptions=` and update any
+  legacy `.description` object-map usage to direct string mapping access.
+  This also changes the unmapped-region runtime failure in persona rendering
+  from an attribute dereference `AttributeError` (`None.description`) to
+  `KeyError` on missing region IDs.
+
 ## [v0.11.0]
 
 - **Prepared CAG for published GABM 0.8.0.** Updated runtime, development,

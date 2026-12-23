@@ -12,10 +12,12 @@ from itertools import permutations
 from unittest.mock import MagicMock, patch
 
 
-from cag.abm.attributes.opinion import (
+from cag.abm.attributes.opinion_policy import (
     ALL_CLIMATE_POLICIES,
     ClimatePolicyID,
     PACKAGE_SCOPE,
+)
+from cag.abm.attributes.opinion_survey import (
     PRO_CLIMATE_INDEX_COLUMN,
 )
 from cag.abm.sim import (
@@ -1239,14 +1241,14 @@ class TestCollectGroundTruth(unittest.TestCase):
         self.assertEqual(row_gh.iloc[0]["ground_truth"], 3)
 
     def test_defaults_to_all_policies(self):
-        from cag.abm.attributes.opinion import SURVEY_COLUMN_MAP
+        from cag.abm.attributes.opinion_survey import SURVEY_COLUMN_MAP
         all_gt = {pid: 0 for pid in SURVEY_COLUMN_MAP}
         agent = self._make_gt_agent(1, all_gt)
         df = collect_ground_truth([agent])
         self.assertEqual(len(df), len(SURVEY_COLUMN_MAP))
 
     def test_filters_to_specified_policies(self):
-        from cag.abm.attributes.opinion import SURVEY_COLUMN_MAP
+        from cag.abm.attributes.opinion_survey import SURVEY_COLUMN_MAP
         all_gt = {pid: 0 for pid in SURVEY_COLUMN_MAP}
         agent = self._make_gt_agent(1, all_gt)
         subset = [ClimatePolicyID.CARBON_TAX]

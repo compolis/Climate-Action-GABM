@@ -2,7 +2,7 @@
 # Install with: pip install -r requirements-dev.txt
 
 # GABM
-gabm~=0.8.0
+gabm~=0.9.0
 
 # Test dependencies
 pytest>=9.0.2,<10

@@ -14,14 +14,16 @@ from cag.abm.memory import (
     render_recent_reflections,
     render_recent_own_reasoning,
 )
-from cag.abm.attributes.opinion import (
+from cag.abm.attributes.opinion_policy import (
     PACKAGE_SCOPE,
+    SURVEY_SHORT_LABELS,
+)
+from cag.abm.attributes.opinion_survey import (
     PRO_CLIMATE_INDEX_COLUMN,
     RESPONSE_LABELS,
     RESPONSE_SCALE,
     SURVEY_COLUMN_MAP,
     SURVEY_QUESTIONS,
-    SURVEY_SHORT_LABELS,
     survey_to_numeric,
 )
 from cag.abm.config.memory import (
@@ -36,7 +38,10 @@ from cag.abm.survey import (
     response_options_block,
     run_two_stage_question,
 )
-from cag.abm.attributes.trait import build_trait_profile
+from cag.abm.attributes.education import EducationID
+from cag.abm.attributes.ethnicity import EthnicityID
+from cag.abm.attributes.family import FamilyID
+from cag.abm.attributes.income import IncomeID
 
 # ── Debias prompt templates (Condition B from NB 13) ────────────────────────
 
@@ -212,13 +217,13 @@ class SurveyedCitizen():
         Returns a string representation of the SurveyedCitizen agent.
         """
         sn = self.environment
-        r = f"year_of_birth={self.year_of_birth}, gender={sn.gender_map.get(self.gender_id).description}, opinions={self.opinions}"
-        r += f", region={sn.region_map.get(self.region_id).description}"
-        r += f", education={sn.education_map.get(self.education_id).description}"
-        r += f", ethnicity={sn.ethnicity_map.get(self.ethnicity_id).description}"
-        r += f", income={sn.income_map.get(self.income_id).description}"
+        r = f"year_of_birth={self.year_of_birth}, gender={sn.gender_descriptions[self.gender_id]}, opinions={self.opinions}"
+        r += f", region={sn.region_descriptions[self.region_id]}"
+        r += f", education={sn.education_descriptions[self.education_id]}"
+        r += f", ethnicity={sn.ethnicity_descriptions[self.ethnicity_id]}"
+        r += f", income={sn.income_descriptions[self.income_id]}"
         r += f", politics={sn.politics_map.get(self.politics_id).description}"
-        r += f", family={sn.family_map.get(self.family_id).description}"
+        r += f", family={sn.family_descriptions[self.family_id]}"
         try:
             ukge2019_vote = sn.ukge2019_vote_map.get(self.ukge2019_vote_id)
             ukge2019_vote_str = getattr(ukge2019_vote, 'description', str(ukge2019_vote)) if ukge2019_vote else 'Unknown'
@@ -268,13 +273,13 @@ class SurveyedCitizen():
         """
         sn = self.environment
         age = date.today().year - self.year_of_birth
-        gender = sn.gender_map.get(self.gender_id).description
-        region = sn.region_map.get(self.region_id).description
-        ethnicity = sn.ethnicity_map.get(self.ethnicity_id).description
-        education = sn.education_map.get(self.education_id).description
-        income = sn.income_map.get(self.income_id).description
+        gender = sn.gender_descriptions[self.gender_id]
+        region = sn.region_descriptions[self.region_id]
+        ethnicity = sn.ethnicity_descriptions[self.ethnicity_id]
+        education = sn.education_descriptions[self.education_id]
+        income = sn.income_descriptions[self.income_id]
         politics = sn.politics_map.get(self.politics_id).description
-        family = sn.family_map.get(self.family_id).description
+        family = sn.family_descriptions[self.family_id]
         try:
             ukge2019_vote_obj = sn.ukge2019_vote_map.get(self.ukge2019_vote_id)
             ukge2019_vote = getattr(ukge2019_vote_obj, 'description', str(ukge2019_vote_obj)) if ukge2019_vote_obj else 'Unknown'
@@ -286,13 +291,13 @@ class SurveyedCitizen():
         except TypeError:
             brexit_vote = 'Unknown'
         r: str = f"I am a {age} year old {gender} living in the {region}. "
-        if ethnicity != "unknown" and ethnicity != "other":
+        if self.ethnicity_id not in {EthnicityID.UNKNOWN, EthnicityID.OTHER}:
             r += f"My ethnicity is {ethnicity}. "
-        if education != "unknown":
+        if self.education_id != EducationID.UNKNOWN:
             r += f"I have a {education}. "
-        if income != "unknown":
+        if self.income_id != IncomeID.UNKNOWN:
             r += f"My gross household income is {income}. "
-        if family != "unknown":
+        if self.family_id != FamilyID.UNKNOWN:
             r += f"I am {family}. "
         if politics != "unknown" and politics != "don't know":
             r += f"I position myself {politics} of the political spectrum. "
@@ -329,17 +334,23 @@ class SurveyedCitizen():
             return ""
         return "When it comes to my core values and worldview: " + " ".join(descriptions)
 
-    def get_trait_profile(self):
-        """Return this agent's value-profile as GABM-style traits."""
-        return build_trait_profile(
-            selftransc_id=self.selftransc_id,
-            selfenh_id=self.selfenh_id,
-            openness_id=self.openness_id,
-            conformtrad_id=self.conformtrad_id,
-            sdo_id=self.sdo_id,
-            edo_id=self.edo_id,
-            rwa_id=self.rwa_id,
-        )
+    def get_survey_profile(self) -> dict[str, object]:
+        """Return a snapshot of stored survey-construct ordinal levels.
+
+        The exported values are the citizen's currently stored ordinal-level
+        fields and are returned unchanged (for example: enum members, integers,
+        ``None``, or arbitrary numeric values). They are not transformed from
+        original continuous survey scores.
+        """
+        return {
+            "selftransc": self.selftransc_id,
+            "selfenh": self.selfenh_id,
+            "openness": self.openness_id,
+            "conformtrad": self.conformtrad_id,
+            "sdo": self.sdo_id,
+            "edo": self.edo_id,
+            "rwa": self.rwa_id,
+        }
 
     def get_system_prompt(self, day=0, policy_id=None, target_policy_id=None, stage="survey") -> str:
         """Delegates to assemble_context.
